@@ -10,7 +10,7 @@ Two flavors (A and B) are published per tag. They are byte-for-byte identical ex
 - `GET /` → `200`, body `still-fixture-plug vA` (or `vB`)
 - `GET /health` → `200`, body `ok`, `content-type: text/plain`
 
-`PORT` env var selects the listen port (default `4000`). That's the only input.
+`PORT` selects the listen port (default `4000`). The release also starts distributed Erlang under a per-slot node name assembled from `STILL_APPLICATION`, `STILL_TARGET_SLOT`, and `STILL_NODE_HOST` — Still injects these per slot so blue and green don't claim the same node during a flip (see `rel/env.sh.eex`).
 
 ## A/B variants
 
@@ -37,10 +37,11 @@ FIXTURE_VARIANT=B MIX_ENV=prod mix release --overwrite
 
 `mix clean` between variants is mandatory — `FIXTURE_VARIANT` is read at compile time via a module attribute, and mix's incremental compiler won't notice that the env var changed if source files haven't been touched. Skip the clean and you'll get two tarballs with the same variant baked in.
 
-Run it:
+Run it (the node name is built from the Still slot vars, so set them for a standalone run):
 
 ```sh
-PORT=4001 _build/prod/rel/elixir_release/bin/elixir_release start
+STILL_APPLICATION=elixir_release STILL_TARGET_SLOT=blue STILL_NODE_HOST=127.0.0.1 \
+  PORT=4001 _build/prod/rel/elixir_release/bin/elixir_release start
 ```
 
 Then:
