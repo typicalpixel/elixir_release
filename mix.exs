@@ -4,7 +4,7 @@ defmodule ElixirRelease.MixProject do
   def project do
     [
       app: :elixir_release,
-      version: "0.1.0",
+      version: "0.0.2",
       elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
